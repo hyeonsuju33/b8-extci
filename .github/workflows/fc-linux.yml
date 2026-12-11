@@ -1,0 +1,14 @@
+name: fc-linux
+on:
+  push:
+    branches: [fc-linux-1211]
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: xenoci-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -a; nproc; free -m; df -h /; cat /proc/cmdline
+      - run: node --test
+      - run: docker info -f '{{.Driver}} {{.CgroupVersion}}' && docker run --rm --memory 256m alpine:3 cat /sys/fs/cgroup/memory.max
+      - run: printf 'FROM alpine:3\nRUN echo built > /b\n' > Dockerfile.fc && docker build -f Dockerfile.fc -t fc-check . && docker run --rm fc-check cat /b
